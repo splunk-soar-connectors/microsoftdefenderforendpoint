@@ -1,6 +1,6 @@
 **Unreleased**
 
-* Migrated all 58 legacy actions to Splunk SOAR SDK 6.1.2 and added the generic `make_request` action.
+* Migrated all 58 legacy actions to Splunk SOAR SDK 7.3.1 and added the generic `make_request` action.
 * The SDK runtime requires SOAR 7.0.0 or later.
 * Validate domain indicators before constructing request URLs.
 * Preserve zero exposure scores in action outputs and summaries.

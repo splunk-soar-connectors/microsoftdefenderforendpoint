@@ -1,6 +1,6 @@
 [project]
 name = "microsoftdefenderforendpoint"
-version = "4.0.5"
+version = "5.0.0"
 description = "This app integrates with Microsoft Defender for Endpoint to execute various containment, corrective, generic, and investigative actions"
 license = "Copyright (c) 2019-2026 Splunk Inc."
 requires-python = ">=3.13, <3.15"
@@ -9,7 +9,7 @@ authors = [
     { name = "Bartosz Debek" },
 ]
 dependencies = [
-    "splunk-soar-sdk==6.1.2",
+    "splunk-soar-sdk==7.3.1",
 ]
 
 [tool.soar.app]
