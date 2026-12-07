@@ -13,7 +13,9 @@
 # limitations under the License.
 
 import ast
+import json
 from pathlib import Path
+from types import SimpleNamespace
 
 
 CONNECTOR = Path(__file__).parents[1] / "microsoftdefenderforendpoint_connector.py"
@@ -24,6 +26,34 @@ TREE = ast.parse(SOURCE)
 def _function_source(name: str) -> str:
     node = next(item for item in ast.walk(TREE) if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == name)
     return ast.get_source_segment(SOURCE, node) or ""
+
+
+def _oauth_state_helpers(base_path: Path):
+    app_id_assignment = next(
+        node
+        for node in TREE.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "APP_ID"
+            for target in node.targets
+        )
+    )
+    helper_nodes = [
+        node
+        for node in TREE.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name in {"_get_file_path", "_load_app_state", "_save_app_state"}
+    ]
+    namespace = {
+        "Path": Path,
+        "paths": SimpleNamespace(PHANTOM_APP_STATES=str(base_path)),
+        "DEFENDERATP_TC_FILE": "auth_status",
+        "json": json,
+        "phantom": SimpleNamespace(APP_SUCCESS=0),
+    }
+    module = ast.Module(body=[app_id_assignment, *helper_nodes], type_ignores=[])
+    exec(compile(module, str(CONNECTOR), "exec"), namespace)
+    return namespace
 
 
 def test_login_redirect_validates_nonce_before_reading_sensitive_url():
@@ -55,11 +85,26 @@ def test_temporary_handshake_state_excludes_existing_tokens():
     assert '"refresh_token"' not in temporary_state
 
 
-def test_oauth_files_use_the_platform_application_state_directory():
-    source = _function_source("_get_file_path")
+def test_oauth_file_paths_accept_platform_state_directory_as_string(tmp_path):
+    helpers = _oauth_state_helpers(tmp_path)
 
-    assert "paths.PHANTOM_APP_STATES / APP_ID" in source
-    assert "__file__" not in source
+    assert helpers["_get_file_path"]("3550") == (
+        tmp_path / helpers["APP_ID"] / "3550_state.json"
+    )
+    assert helpers["_get_file_path"]("3550", is_state_file=False) == (
+        tmp_path / helpers["APP_ID"] / "3550_auth_status"
+    )
+
+
+def test_oauth_app_state_save_and_load_round_trip(tmp_path):
+    helpers = _oauth_state_helpers(tmp_path)
+    state = {
+        "authorization_url": "https://example.invalid/authorize",
+        "oauth_state_nonce": "test-nonce",
+    }
+
+    assert helpers["_save_app_state"](state, "3550", None) == 0
+    assert helpers["_load_app_state"]("3550") == state
 
 
 def test_oauth_timeout_removes_temporary_state():

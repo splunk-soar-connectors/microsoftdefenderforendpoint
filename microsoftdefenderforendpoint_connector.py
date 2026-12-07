@@ -26,6 +26,7 @@ import sys
 import time
 import uuid
 from copy import deepcopy
+from pathlib import Path
 
 import phantom.rules as ph_rules
 from phantom.vault import Vault as Vault
@@ -59,7 +60,7 @@ APP_ID = "e85407b7-91f0-4019-8fa4-0d29bca741d5"
 def _get_file_path(asset_id, is_state_file=True):
     """Return the platform application-state path for an OAuth handshake file."""
     suffix = "state.json" if is_state_file else DEFENDERATP_TC_FILE
-    return paths.PHANTOM_APP_STATES / APP_ID / f"{asset_id}_{suffix}"
+    return Path(paths.PHANTOM_APP_STATES) / APP_ID / f"{asset_id}_{suffix}"
 
 
 def _handle_login_redirect(request, key):
@@ -219,7 +220,7 @@ def _handle_rest_request(request, path_parts):
                 uid = pwd.getpwnam("apache").pw_uid
                 gid = grp.getgrnam("phantom").gr_gid
                 os.chown(auth_status_file_path, uid, gid)
-                os.chmod(auth_status_file_path, "0664")
+                os.chmod(auth_status_file_path, 0o664)
             except Exception:
                 pass
 
