@@ -58,7 +58,7 @@ def test_temporary_handshake_state_excludes_existing_tokens():
 def test_oauth_files_use_the_platform_application_state_directory():
     source = _function_source("_get_file_path")
 
-    assert "paths.PHANTOM_APP_STATES / APP_ID" in source
+    assert "Path(paths.PHANTOM_APP_STATES) / APP_ID" in source
     assert "__file__" not in source
 
 
