@@ -29,7 +29,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import phantom.rules as ph_rules
-from phantom.vault import Vault as Vault
+from phantom.vault import Vault
 
 try:
     from urllib.parse import quote, unquote, urlencode, urlparse
