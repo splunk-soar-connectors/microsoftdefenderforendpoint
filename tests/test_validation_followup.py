@@ -15,7 +15,6 @@
 import ast
 from pathlib import Path
 
-
 CONNECTOR = Path(__file__).parents[1] / "microsoftdefenderforendpoint_connector.py"
 SOURCE = CONNECTOR.read_text(encoding="utf-8")
 TREE = ast.parse(SOURCE)

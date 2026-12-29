@@ -31,7 +31,6 @@ from pathlib import Path
 import phantom.rules as ph_rules
 from phantom.vault import Vault as Vault
 
-
 try:
     from urllib.parse import quote, unquote, urlencode, urlparse
 except Exception:
@@ -52,7 +51,6 @@ from phantom.base_connector import BaseConnector
 from phantom_common import paths
 
 from microsoftdefenderforendpoint_consts import *
-
 
 APP_ID = "e85407b7-91f0-4019-8fa4-0d29bca741d5"
 
