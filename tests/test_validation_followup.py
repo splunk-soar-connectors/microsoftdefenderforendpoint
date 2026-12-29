@@ -22,7 +22,11 @@ TREE = ast.parse(SOURCE)
 
 
 def _function_source(name: str) -> str:
-    node = next(item for item in ast.walk(TREE) if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == name)
+    node = next(
+        item
+        for item in ast.walk(TREE)
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == name
+    )
     return ast.get_source_segment(SOURCE, node) or ""
 
 

@@ -65,7 +65,9 @@ DEFENDERATP_FILE_PREVALENCE_ENDPOINT = "/files/{id}/stats"
 DEFENDERATP_LIST_INDICATORS_ENDPOINT = "/indicators"
 DEFENDERATP_RUN_QUERY_ENDPOINT = "/advancedqueries/run"
 DEFENDERATP_LIVE_RESPONSE_ENDPOINT = "/machines/{device_id}/runliveresponse"
-DEFENDERATP_LIVE_RESPONSE_RESULT_ENDPOINT = "/machineactions/{action_id}/GetLiveResponseResultDownloadLink(index=0)"
+DEFENDERATP_LIVE_RESPONSE_RESULT_ENDPOINT = (
+    "/machineactions/{action_id}/GetLiveResponseResultDownloadLink(index=0)"
+)
 DEFENDERATP_MISSING_KBS_ENDPOINT = "/machines/{device_id}/getmissingkbs"
 DEFENDER_CREATE_ALERT_ENDPOINT = "/alerts/CreateAlertByReference"
 DEFENDER_USER_ALERTS_ENDPOINT = "/users/{user_id}/alerts"
@@ -81,7 +83,9 @@ DEFENDER_LIST_SOFTWARE_VULNERABILITIES_ENDPOINT = "/software/{software_id}/vulne
 DEFENDER_LIST_VULNERABILITIES_ENDPOINT = "/vulnerabilities"
 DEFENDER_LIST_DEVICE_VULNERABILITIES_ENDPOINT = "/vulnerabilities/machinesVulnerabilities"
 DEFENDER_DEVICE_DETAILS_ENDPOINT = "/machines/{device_id}"
-DEFENDER_COLLECT_INVESTIGATION_PACKAGE_ENDPOINT = "/machines/{device_id}/collectInvestigationPackage"
+DEFENDER_COLLECT_INVESTIGATION_PACKAGE_ENDPOINT = (
+    "/machines/{device_id}/collectInvestigationPackage"
+)
 DEFENDER_GET_VULNERABILITY_AFFECTED_DEVICES_ENDPOINT = "/vulnerabilities/{cve_id}/machineReferences"
 DEFENDER_LIVE_RESPONSE_CANCEL_ENDPOINT = "/machineactions/{action_id}/cancel"
 DEFENDER_GET_ACTIVE_DEVICE_USERS = "/machines/{device_id}/logonusers"
@@ -95,7 +99,9 @@ DEFENDERATP_NO_DATA_FOUND = "No data found"
 DEFENDERATP_INVALID_LOOK_BACK_HOURS = "Invalid look_back_hours parameter was given, must be greater than zero and lower or equal to 720."
 DEFENDERATP_TOKEN_EXPIRED = "Status Code: 401"
 DEFENDERATP_TOKEN_NOT_AVAILABLE_MSG = "Token not available. Please run test connectivity first"
-DEFENDERATP_BASE_URL_NOT_FOUND_MSG = "Phantom Base URL not found in System Settings. Please specify this value in System Settings"
+DEFENDERATP_BASE_URL_NOT_FOUND_MSG = (
+    "Phantom Base URL not found in System Settings. Please specify this value in System Settings"
+)
 DEFENDERATP_STATE_FILE_CORRUPT_ERR = (
     "Error occurred while loading the state file due to its unexpected format. "
     "Resetting the state file with the default format. Please try again."
@@ -182,7 +188,9 @@ DEFENDERATP_VULNERABILITIES_DEFAULT_OFFSET = 0
 
 # Constants relating to '_get_error_message_from_exception'
 ERR_CODE_MSG = "Error code unavailable"
-ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or action parameters"
+ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or action parameters"
+)
 PARSE_ERR_MSG = "Unable to parse the error message. Please check the asset configuration and|or action parameters"
 TYPE_ERR_MSG = (
     "Error occurred while connecting to the Microsoft Defender for Endpoint Server."
@@ -221,19 +229,25 @@ DEFENDERATP_JSON_RECOMMENDED_ACTIONS = "recommended_actions"
 DEFENDERATP_JSON_GENERATE_ALERT = "generate_alert"
 DEFENDERATP_JSON_RBAC_GROUP_NAMES = "rbac_group_names"
 DEFENDERATP_PAST_TIME_ERR = "Invalid {0}, can not be lesser than or equal to current UTC time."
-DEFENDERATP_INVALID_TIME_ERR = "Invalid {0}, supports ISO date format only. e.g. 2019-10-17T00:00:00Z."
-DEFENDERATP_INVALID_RBAC_GROUP_NAMES = "Please provide valid comma-separated RBAC group names."
-DEFENDERATP_INVALID_INDICATOR_TYPE = (
-    'Please provide a valid "indicator type" value. Possible indicator types are "FileSha1", "FileSha256", "IpAddress", "DomainName", "Url".'
+DEFENDERATP_INVALID_TIME_ERR = (
+    "Invalid {0}, supports ISO date format only. e.g. 2019-10-17T00:00:00Z."
 )
+DEFENDERATP_INVALID_RBAC_GROUP_NAMES = "Please provide valid comma-separated RBAC group names."
+DEFENDERATP_INVALID_INDICATOR_TYPE = 'Please provide a valid "indicator type" value. Possible indicator types are "FileSha1", "FileSha256", "IpAddress", "DomainName", "Url".'
 DEFENDERATP_INVALID_ACTION = 'Please provide a valid "action" value. Possible action values are "Alert", "AlertAndBlock", "Allowed".'
 DEFENDERATP_INVALID_SEVERITY = 'Please provide a valid "severity" value. Possible severity values are "Informational", "Low", "Medium", "High".'
 DEFENDERATP_SUBMIT_INDICATOR_PARSE_ERR = "Submitted indicator but not able to parse the response"
-DEFENDERATP_SUBMIT_INDICATOR_ID_PARSE_ERR = "Submitted indicator but not able to parse the Indicator ID"
-DEFENDERATP_INVALID_LIST_JSON_ERR = "Please provide valid JSON formatted list in the '{0}' parameter."
+DEFENDERATP_SUBMIT_INDICATOR_ID_PARSE_ERR = (
+    "Submitted indicator but not able to parse the Indicator ID"
+)
+DEFENDERATP_INVALID_LIST_JSON_ERR = (
+    "Please provide valid JSON formatted list in the '{0}' parameter."
+)
 DEFENDERATP_INVALID_EVENT_ID_ERR = "Event id status: '{0}'. The status of event_id must be 'Succeeded' in order to execute the action"
 DEFENDERATP_INVALID_COMMAND_ERR = "The given event_id does not corrospond to {0} command"
-DEFENDERATP_REQUIRED_PARAMETER_ERR = "Please provide either event_id or ({0}, device_id and comment)"
+DEFENDERATP_REQUIRED_PARAMETER_ERR = (
+    "Please provide either event_id or ({0}, device_id and comment)"
+)
 
 # Constants relating to 'On Poll'
 DEFENDER_FILTER = "filter"
