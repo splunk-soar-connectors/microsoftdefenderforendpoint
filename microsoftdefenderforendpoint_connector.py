@@ -50,14 +50,14 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 from phantom_common import paths
 
-from microsoftdefenderforendpoint_consts import *
+import microsoftdefenderforendpoint_consts as consts
 
 APP_ID = "e85407b7-91f0-4019-8fa4-0d29bca741d5"
 
 
 def _get_file_path(asset_id, is_state_file=True):
     """Return the platform application-state path for an OAuth handshake file."""
-    suffix = "state.json" if is_state_file else DEFENDERATP_TC_FILE
+    suffix = "state.json" if is_state_file else consts.DEFENDERATP_TC_FILE
     return Path(paths.PHANTOM_APP_STATES) / APP_ID / f"{asset_id}_{suffix}"
 
 
@@ -527,26 +527,26 @@ class WindowsDefenderAtpConnector(BaseConnector):
             try:
                 if not float(parameter).is_integer():
                     return action_result.set_status(
-                        phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                        phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key)
                     ), None
 
                 parameter = int(parameter)
             except Exception as e:
                 self._dump_error_log(e, "Error while validating integer parameter")
                 return action_result.set_status(
-                    phantom.APP_ERROR, VALID_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.VALID_INTEGER_MSG.format(key)
                 ), None
 
             # Negative value validation
             if parameter < 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, NON_NEGATIVE_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.NON_NEGATIVE_INTEGER_MSG.format(key)
                 ), None
 
             # Zero value validation
             if not allow_zero and parameter == 0:
                 return action_result.set_status(
-                    phantom.APP_ERROR, POSITIVE_INTEGER_MSG.format(key)
+                    phantom.APP_ERROR, consts.POSITIVE_INTEGER_MSG.format(key)
                 ), None
 
         return phantom.APP_SUCCESS, parameter
@@ -557,8 +557,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         :return: error message
         """
 
-        err_code = ERR_CODE_MSG
-        err_msg = ERR_MSG_UNAVAILABLE
+        err_code = consts.ERR_CODE_MSG
+        err_msg = consts.ERR_MSG_UNAVAILABLE
 
         self._dump_error_log(e, "Traceback: ")
 
@@ -653,7 +653,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not self._non_interactive:
             token_data = {
                 "client_id": self._client_id,
-                "grant_type": DEFENDERATP_REFRESH_TOKEN_STRING,
+                "grant_type": consts.DEFENDERATP_REFRESH_TOKEN_STRING,
                 "refresh_token": self._refresh_token,
                 "client_secret": self._client_secret,
                 "resource": self._resource_url,
@@ -661,7 +661,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         else:
             token_data = {
                 "client_id": self._client_id,
-                "grant_type": DEFENDERATP_CLIENT_CREDENTIALS_STRING,
+                "grant_type": consts.DEFENDERATP_CLIENT_CREDENTIALS_STRING,
                 "client_secret": self._client_secret,
                 "resource": self._resource_url,
             }
@@ -669,12 +669,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not self._access_token:
             if self._non_interactive:
                 return action_result.set_status(
-                    phantom.APP_ERROR, status_message=DEFENDERATP_TOKEN_NOT_AVAILABLE_MSG
+                    phantom.APP_ERROR, status_message=consts.DEFENDERATP_TOKEN_NOT_AVAILABLE_MSG
                 ), None
             if not self._non_interactive and not self._refresh_token:
                 # If none of the access_token and refresh_token is available
                 return action_result.set_status(
-                    phantom.APP_ERROR, status_message=DEFENDERATP_TOKEN_NOT_AVAILABLE_MSG
+                    phantom.APP_ERROR, status_message=consts.DEFENDERATP_TOKEN_NOT_AVAILABLE_MSG
                 ), None
 
             # If refresh_token is available and access_token is not available, generate new access_token
@@ -701,7 +701,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         )
 
         # If token is expired, generate new token
-        if DEFENDERATP_TOKEN_EXPIRED in action_result.get_message():
+        if consts.DEFENDERATP_TOKEN_EXPIRED in action_result.get_message():
             status = self._generate_new_access_token(action_result=action_result, data=token_data)
 
             if phantom.is_fail(status):
@@ -785,8 +785,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         """
 
         asset_id = self.get_asset_id()
-        rest_endpoint = DEFENDERATP_PHANTOM_ASSET_INFO_URL.format(asset_id=asset_id)
-        url = f"{DEFENDERATP_PHANTOM_BASE_URL.format(phantom_base_url=self.get_phantom_base_url())}{rest_endpoint}"
+        rest_endpoint = consts.DEFENDERATP_PHANTOM_ASSET_INFO_URL.format(asset_id=asset_id)
+        url = f"{consts.DEFENDERATP_PHANTOM_BASE_URL.format(phantom_base_url=self.get_phantom_base_url())}{rest_endpoint}"
         ret_val, resp_json = self._make_rest_call(
             action_result=action_result, endpoint=url, verify=False
         )
@@ -809,7 +809,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         base url of phantom
         """
 
-        url = f"{DEFENDERATP_PHANTOM_BASE_URL.format(phantom_base_url=self.get_phantom_base_url())}{DEFENDERATP_PHANTOM_SYS_INFO_URL}"
+        url = f"{consts.DEFENDERATP_PHANTOM_BASE_URL.format(phantom_base_url=self.get_phantom_base_url())}{consts.DEFENDERATP_PHANTOM_SYS_INFO_URL}"
         ret_val, resp_json = self._make_rest_call(
             action_result=action_result, endpoint=url, verify=False
         )
@@ -819,7 +819,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         phantom_base_url = resp_json.get("base_url")
         if not phantom_base_url:
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_BASE_URL_NOT_FOUND_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_BASE_URL_NOT_FOUND_MSG
             ), None
         return phantom.APP_SUCCESS, phantom_base_url
 
@@ -857,9 +857,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         :return: status phantom.APP_ERROR/phantom.APP_SUCCESS
         """
 
-        req_url = (
-            f"{self._login_url}{DEFENDERATP_SERVER_TOKEN_URL.format(tenant_id=quote(self._tenant))}"
-        )
+        req_url = f"{self._login_url}{consts.DEFENDERATP_SERVER_TOKEN_URL.format(tenant_id=quote(self._tenant))}"
 
         ret_val, resp_json = self._make_rest_call(
             action_result=action_result, endpoint=req_url, data=urlencode(data), method="post"
@@ -868,11 +866,11 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        self._state[DEFENDERATP_TOKEN_STRING] = resp_json
+        self._state[consts.DEFENDERATP_TOKEN_STRING] = resp_json
         try:
-            self._access_token = resp_json[DEFENDERATP_ACCESS_TOKEN_STRING]
-            if DEFENDERATP_REFRESH_TOKEN_STRING in resp_json:
-                self._refresh_token = resp_json[DEFENDERATP_REFRESH_TOKEN_STRING]
+            self._access_token = resp_json[consts.DEFENDERATP_ACCESS_TOKEN_STRING]
+            if consts.DEFENDERATP_REFRESH_TOKEN_STRING in resp_json:
+                self._refresh_token = resp_json[consts.DEFENDERATP_REFRESH_TOKEN_STRING]
         except Exception as e:
             err = self._get_error_message_from_exception(e)
             return action_result.set_status(
@@ -900,7 +898,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 time_out = True
                 auth_status_file_path.unlink()
                 break
-            time.sleep(DEFENDERATP_TC_STATUS_SLEEP)
+            time.sleep(consts.DEFENDERATP_TC_STATUS_SLEEP)
 
         if not time_out:
             self.send_progress("")
@@ -920,7 +918,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         """
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        self.save_progress(DEFENDERATP_MAKING_CONNECTIVITY_MSG)
+        self.save_progress(consts.DEFENDERATP_MAKING_CONNECTIVITY_MSG)
 
         self.save_progress(f"Login URL: {self._login_url}")
         self.save_progress(f"Graph URL: {self._graph_url}")
@@ -933,18 +931,18 @@ class WindowsDefenderAtpConnector(BaseConnector):
             # Get initial REST URL
             ret_val, app_rest_url = self._get_app_rest_url(action_result)
             if phantom.is_fail(ret_val):
-                self.save_progress(DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
+                self.save_progress(consts.DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
                 return action_result.get_status()
 
             # Append /result to create redirect_uri
             redirect_uri = f"{app_rest_url}/result"
-            self.save_progress(DEFENDERATP_OAUTH_URL_MSG)
+            self.save_progress(consts.DEFENDERATP_OAUTH_URL_MSG)
             self.save_progress(redirect_uri)
 
             # Authorization URL used to make request for getting code which is used to generate access token
             flow_nonce = secrets.token_hex(16)
             oauth_state = f"{self.get_asset_id()}:{flow_nonce}"
-            authorization_url = DEFENDERATP_AUTHORIZE_URL.format(
+            authorization_url = consts.DEFENDERATP_AUTHORIZE_URL.format(
                 tenant_id=quote(self._tenant),
                 client_id=quote(self._client_id),
                 redirect_uri=redirect_uri,
@@ -965,11 +963,11 @@ class WindowsDefenderAtpConnector(BaseConnector):
             url_for_authorize_request = f"{app_rest_url}/start_oauth?{start_query}"
             _save_app_state(self._state, self.get_asset_id(), self)
 
-            self.save_progress(DEFENDERATP_AUTHORIZE_USER_MSG)
+            self.save_progress(consts.DEFENDERATP_AUTHORIZE_USER_MSG)
             self.save_progress(url_for_authorize_request)  # nosemgrep
 
             # Wait time for authorization
-            time.sleep(DEFENDERATP_AUTHORIZE_WAIT_TIME)
+            time.sleep(consts.DEFENDERATP_AUTHORIZE_WAIT_TIME)
 
             # Wait for some while user login to Microsoft
             status = self._wait(action_result=action_result)
@@ -977,16 +975,17 @@ class WindowsDefenderAtpConnector(BaseConnector):
             # Empty message to override last message of waiting
             self.send_progress("")
             if phantom.is_fail(status):
-                self.save_progress(DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
+                self.save_progress(consts.DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
                 return action_result.get_status()
 
-            self.save_progress(DEFENDERATP_CODE_RECEIVED_MSG)
+            self.save_progress(consts.DEFENDERATP_CODE_RECEIVED_MSG)
             self._state = _load_app_state(self.get_asset_id(), self)
 
             # if code is not available in the state file
             if not self._state or not self._state.get("code"):
                 return action_result.set_status(
-                    phantom.APP_ERROR, status_message=DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG
+                    phantom.APP_ERROR,
+                    status_message=consts.DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG,
                 )
 
             current_code = self._state["code"]
@@ -999,7 +998,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                     status_message="Error occurred while saving token in state file. Please delete the state file and run again.",
                 )
 
-        self.save_progress(DEFENDERATP_GENERATING_ACCESS_TOKEN_MSG)
+        self.save_progress(consts.DEFENDERATP_GENERATING_ACCESS_TOKEN_MSG)
 
         if not self._non_interactive:
             data = {
@@ -1013,7 +1012,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         else:
             data = {
                 "client_id": self._client_id,
-                "grant_type": DEFENDERATP_CLIENT_CREDENTIALS_STRING,
+                "grant_type": consts.DEFENDERATP_CLIENT_CREDENTIALS_STRING,
                 "client_secret": self._client_secret,
                 "resource": self._resource_url,
             }
@@ -1022,23 +1021,23 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if phantom.is_fail(ret_val):
             self.send_progress("")
-            self.save_progress(DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
+            self.save_progress(consts.DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
             return action_result.get_status()
 
-        self.save_progress(DEFENDERATP_ALERTS_INFO_MSG)
+        self.save_progress(consts.DEFENDERATP_ALERTS_INFO_MSG)
 
-        url = f"{self._graph_url}{DEFENDERATP_ALERTS_ENDPOINT}"
+        url = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ENDPOINT}"
         params = {"$top": 1}
         ret_val, response = self._update_request(
             action_result=action_result, endpoint=url, params=params
         )
         if phantom.is_fail(ret_val):
             self.send_progress("")
-            self.save_progress(DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
+            self.save_progress(consts.DEFENDERATP_TEST_CONNECTIVITY_FAILED_MSG)
             return action_result.get_status()
 
-        self.save_progress(DEFENDERATP_RECEIVED_ALERT_INFO_MSG)
-        self.save_progress(DEFENDERATP_TEST_CONNECTIVITY_PASSED_MSG)
+        self.save_progress(consts.DEFENDERATP_RECEIVED_ALERT_INFO_MSG)
+        self.save_progress(consts.DEFENDERATP_TEST_CONNECTIVITY_PASSED_MSG)
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _status_wait(self, action_result, action_id, timeout):
@@ -1049,9 +1048,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         :param timeout: timeout period for status check
         :return: status (success/failed), response
         """
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=action_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=action_id)}"
 
         if timeout < 5:
             timeout = 5
@@ -1059,7 +1056,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         for _ in range(0, int(timeout / 5)):
             # This sleep-time is the time required (0-5 seconds) for the machineaction's command ID details to get reflected
             # on the Defender for Endpoint server. Hence, this sleep-time is explicitly added and added before the first fetch of status.
-            time.sleep(DEFENDERATP_STATUS_CHECK_SLEEP)
+            time.sleep(consts.DEFENDERATP_STATUS_CHECK_SLEEP)
 
             # make rest call
             ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -1068,8 +1065,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
             try:
                 if response["status"] not in (
-                    DEFENDERATP_STATUS_PROGRESS,
-                    DEFENDERATP_STATUS_PENDING,
+                    consts.DEFENDERATP_STATUS_PROGRESS,
+                    consts.DEFENDERATP_STATUS_PENDING,
                 ):
                     return phantom.APP_SUCCESS, response
             except Exception as e:
@@ -1092,26 +1089,30 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        type = param[DEFENDERATP_JSON_TYPE]
-        if type not in TYPE_VALUE_LIST:
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        type = param[consts.DEFENDERATP_JSON_TYPE]
+        if type not in consts.TYPE_VALUE_LIST:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"Please provide valid input from {TYPE_VALUE_LIST} in 'type' action parameter",
+                f"Please provide valid input from {consts.TYPE_VALUE_LIST} in 'type' action parameter",
             )
-        comment = param[DEFENDERATP_JSON_COMMENT]
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_STATUS_CHECK_DEFAULT)
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_STATUS_CHECK_DEFAULT
+        )
 
         ret_val, timeout = self._validate_integer(
-            action_result, timeout, TIMEOUT_KEY, allow_zero=False
+            action_result, timeout, consts.TIMEOUT_KEY, allow_zero=False
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if timeout > DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
-            timeout = DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
+        if timeout > consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
+            timeout = consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ISOLATE_ENDPOINT.format(device_id=device_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_ISOLATE_ENDPOINT.format(device_id=device_id)}"
+        )
 
         data = {"Comment": comment, "IsolationType": type}
 
@@ -1125,7 +1126,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         summary = action_result.update_summary({})
@@ -1151,20 +1152,24 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        comment = param[DEFENDERATP_JSON_COMMENT]
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_STATUS_CHECK_DEFAULT)
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_STATUS_CHECK_DEFAULT
+        )
 
         ret_val, timeout = self._validate_integer(
-            action_result, timeout, TIMEOUT_KEY, allow_zero=False
+            action_result, timeout, consts.TIMEOUT_KEY, allow_zero=False
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if timeout > DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
-            timeout = DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
+        if timeout > consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
+            timeout = consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_UNISOLATE_ENDPOINT.format(device_id=device_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_UNISOLATE_ENDPOINT.format(device_id=device_id)}"
+        )
 
         data = {"Comment": comment}
 
@@ -1178,7 +1183,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         summary = action_result.update_summary({})
@@ -1204,11 +1209,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        event_id = param[DEFENDERATP_EVENT_ID]
+        event_id = param[consts.DEFENDERATP_EVENT_ID]
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=event_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=event_id)}"
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -1239,19 +1242,17 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        tag = param[DEFENDERATP_JSON_TAG]
-        operation = param[DEFENDERATP_JSON_OPERATION]
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        tag = param[consts.DEFENDERATP_JSON_TAG]
+        operation = param[consts.DEFENDERATP_JSON_OPERATION]
 
-        if operation not in TAG_OPERATION_VALUE_LIST:
+        if operation not in consts.TAG_OPERATION_VALUE_LIST:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"Please provide valid input from {TAG_OPERATION_VALUE_LIST} in 'operation' action parameter",
+                f"Please provide valid input from {consts.TAG_OPERATION_VALUE_LIST} in 'operation' action parameter",
             )
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_MACHINES_TAGS_ENDPOINT.format(device_id=device_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_MACHINES_TAGS_ENDPOINT.format(device_id=device_id)}"
 
         data = {"Action": operation, "Value": tag}
 
@@ -1280,24 +1281,26 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        scan_type = param[DEFENDERATP_JSON_SCAN_TYPE]
-        if scan_type not in SCAN_TYPE_VALUE_LIST:
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        scan_type = param[consts.DEFENDERATP_JSON_SCAN_TYPE]
+        if scan_type not in consts.SCAN_TYPE_VALUE_LIST:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"Please provide valid input from {SCAN_TYPE_VALUE_LIST} in 'scan_type' action parameter",
+                f"Please provide valid input from {consts.SCAN_TYPE_VALUE_LIST} in 'scan_type' action parameter",
             )
-        comment = param[DEFENDERATP_JSON_COMMENT]
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_STATUS_CHECK_DEFAULT)
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_STATUS_CHECK_DEFAULT
+        )
 
-        ret_val, timeout = self._validate_integer(action_result, timeout, TIMEOUT_KEY)
+        ret_val, timeout = self._validate_integer(action_result, timeout, consts.TIMEOUT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if timeout > DEFENDERATP_SCAN_TIMEOUT_MAX_LIMIT:
-            timeout = DEFENDERATP_SCAN_TIMEOUT_MAX_LIMIT
+        if timeout > consts.DEFENDERATP_SCAN_TIMEOUT_MAX_LIMIT:
+            timeout = consts.DEFENDERATP_SCAN_TIMEOUT_MAX_LIMIT
 
-        endpoint = DEFENDERATP_SCAN_DEVICE_ENDPOINT.format(device_id=device_id)
+        endpoint = consts.DEFENDERATP_SCAN_DEVICE_ENDPOINT.format(device_id=device_id)
 
         url = f"{self._graph_url}{endpoint}"
 
@@ -1313,7 +1316,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         summary = action_result.update_summary({})
@@ -1339,21 +1342,21 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        file_hash = param[DEFENDERATP_JSON_FILE_HASH]
-        comment = param[DEFENDERATP_JSON_COMMENT]
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_STATUS_CHECK_DEFAULT)
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        file_hash = param[consts.DEFENDERATP_JSON_FILE_HASH]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_STATUS_CHECK_DEFAULT
+        )
 
-        ret_val, timeout = self._validate_integer(action_result, timeout, TIMEOUT_KEY)
+        ret_val, timeout = self._validate_integer(action_result, timeout, consts.TIMEOUT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if timeout > DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
-            timeout = DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
+        if timeout > consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
+            timeout = consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_FILE_QUARANTINE_ENDPOINT.format(device_id=device_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_FILE_QUARANTINE_ENDPOINT.format(device_id=device_id)}"
 
         data = {"Comment": comment, "Sha1": file_hash}
 
@@ -1367,7 +1370,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         summary = action_result.update_summary({})
@@ -1393,12 +1396,10 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        file_hash = param[DEFENDERATP_JSON_FILE_HASH]
-        comment = param[DEFENDERATP_JSON_COMMENT]
+        file_hash = param[consts.DEFENDERATP_JSON_FILE_HASH]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_UNBLOCK_HASH_ENDPOINT.format(file_hash=file_hash)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_UNBLOCK_HASH_ENDPOINT.format(file_hash=file_hash)}"
 
         request_data = {"Comment": comment}
 
@@ -1414,7 +1415,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         return action_result.set_status(
-            phantom.APP_SUCCESS, DEFENDERATP_FILE_HASH_UNBLOCKED_SUCCESS_MSG
+            phantom.APP_SUCCESS, consts.DEFENDERATP_FILE_HASH_UNBLOCKED_SUCCESS_MSG
         )
 
     def _handle_block_hash(self, param):
@@ -1427,10 +1428,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        file_hash = param[DEFENDERATP_JSON_FILE_HASH]
-        comment = param[DEFENDERATP_JSON_COMMENT]
+        file_hash = param[consts.DEFENDERATP_JSON_FILE_HASH]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_FILE_BLOCK_ENDPOINT.format(file_hash=file_hash)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_FILE_BLOCK_ENDPOINT.format(file_hash=file_hash)}"
+        )
 
         data = {"Comment": comment}
 
@@ -1442,7 +1445,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        return action_result.set_status(phantom.APP_SUCCESS, DEFENDERATP_FILE_BLOCKED_MSG)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.DEFENDERATP_FILE_BLOCKED_MSG)
 
     def _handle_list_devices(self, param):
         """This function is used to handle the list device action.
@@ -1454,69 +1457,71 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        input_type = param[DEFENDERATP_JSON_INPUT_TYPE]
-        if input_type not in INPUT_TYPE_VALUE_LIST_DEVICES:
+        input_type = param[consts.DEFENDERATP_JSON_INPUT_TYPE]
+        if input_type not in consts.INPUT_TYPE_VALUE_LIST_DEVICES:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"Please provide valid input from {INPUT_TYPE_VALUE_LIST_DEVICES} in 'input_type' action parameter",
+                f"Please provide valid input from {consts.INPUT_TYPE_VALUE_LIST_DEVICES} in 'input_type' action parameter",
             )
 
-        input = param.get(DEFENDERATP_JSON_INPUT)
-        query = param.get(DEFENDERATP_JSON_QUERY, "")
+        input = param.get(consts.DEFENDERATP_JSON_INPUT)
+        query = param.get(consts.DEFENDERATP_JSON_QUERY, "")
 
-        limit = param.get(DEFENDERATP_JSON_LIMIT, DEFENDERATP_ALERT_DEFAULT_LIMIT)
+        limit = param.get(consts.DEFENDERATP_JSON_LIMIT, consts.DEFENDERATP_ALERT_DEFAULT_LIMIT)
 
-        ret_val, limit = self._validate_integer(action_result, limit, LIMIT_KEY)
+        ret_val, limit = self._validate_integer(action_result, limit, consts.LIMIT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         endpoint = ""
         # Check if input type is All
-        if input_type == DEFENDERATP_ALL_CONST:
-            endpoint = DEFENDERATP_MACHINES_ENDPOINT
+        if input_type == consts.DEFENDERATP_ALL_CONST:
+            endpoint = consts.DEFENDERATP_MACHINES_ENDPOINT
 
         # If input not given
         elif input_type and not input:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_INPUT_REQUIRED_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.DEFENDERATP_INPUT_REQUIRED_MSG
+            )
 
         elif input and input_type:
             # Check for valid domain
-            if input_type == DEFENDERATP_DOMAIN_CONST:
+            if input_type == consts.DEFENDERATP_DOMAIN_CONST:
                 try:
                     if phantom.is_domain(input):
-                        endpoint = DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=input)
+                        endpoint = consts.DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=input)
                     else:
                         return action_result.set_status(
                             phantom.APP_ERROR,
-                            DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
-                                DEFENDERATP_DOMAIN_CONST
+                            consts.DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
+                                consts.DEFENDERATP_DOMAIN_CONST
                             ),
                         )
                 except Exception as e:
                     self._dump_error_log(e, "Error while validating domain.")
-                    endpoint = DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=input)
+                    endpoint = consts.DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=input)
                     self.error_print(
                         "Validation for the valid domain returned an exception."
                         " Hence, ignoring the validation and continuing the action execution"
                     )
 
             # Check for valid File hash
-            elif input_type == DEFENDERATP_FILE_HASH_CONST:
+            elif input_type == consts.DEFENDERATP_FILE_HASH_CONST:
                 try:
                     if phantom.is_sha1(input) or phantom.is_sha256(input) or phantom.is_md5(input):
-                        endpoint = DEFENDERATP_FILE_MACHINES_ENDPOINT.format(input=input)
+                        endpoint = consts.DEFENDERATP_FILE_MACHINES_ENDPOINT.format(input=input)
                     else:
                         return action_result.set_status(
                             phantom.APP_ERROR,
-                            DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
-                                DEFENDERATP_FILE_HASH_CONST
+                            consts.DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
+                                consts.DEFENDERATP_FILE_HASH_CONST
                             ),
                         )
                 except Exception as e:
                     self._dump_error_log(
                         e, "Error occured while validating sha1, sha256, and md5 hash."
                     )
-                    endpoint = DEFENDERATP_FILE_MACHINES_ENDPOINT.format(input=input)
+                    endpoint = consts.DEFENDERATP_FILE_MACHINES_ENDPOINT.format(input=input)
                     self.error_print(
                         "Validation for the valid sha1, sha256, and md5 hash returned an exception."
                         " Hence, ignoring the validation and continuing the action execution"
@@ -1554,77 +1559,81 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        input_type = param.get(DEFENDERATP_JSON_INPUT_TYPE, DEFENDERATP_ALL_CONST)
-        if input_type not in INPUT_TYPE_VALUE_LIST_ALERTS:
+        input_type = param.get(consts.DEFENDERATP_JSON_INPUT_TYPE, consts.DEFENDERATP_ALL_CONST)
+        if input_type not in consts.INPUT_TYPE_VALUE_LIST_ALERTS:
             return action_result.set_status(
                 phantom.APP_ERROR,
-                f"Please provide valid input from {INPUT_TYPE_VALUE_LIST_ALERTS} in 'input_type' action parameter",
+                f"Please provide valid input from {consts.INPUT_TYPE_VALUE_LIST_ALERTS} in 'input_type' action parameter",
             )
 
-        input = param.get(DEFENDERATP_JSON_INPUT, "")
-        limit = param.get(DEFENDERATP_JSON_LIMIT, DEFENDERATP_ALERT_DEFAULT_LIMIT)
+        input = param.get(consts.DEFENDERATP_JSON_INPUT, "")
+        limit = param.get(consts.DEFENDERATP_JSON_LIMIT, consts.DEFENDERATP_ALERT_DEFAULT_LIMIT)
 
-        ret_val, limit = self._validate_integer(action_result, limit, LIMIT_KEY)
+        ret_val, limit = self._validate_integer(action_result, limit, consts.LIMIT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         endpoint = ""
 
         # Check if type is All
-        if input_type == DEFENDERATP_ALL_CONST:
-            endpoint = DEFENDERATP_ALERTS_ENDPOINT
+        if input_type == consts.DEFENDERATP_ALL_CONST:
+            endpoint = consts.DEFENDERATP_ALERTS_ENDPOINT
 
         # Check if input is not present
         elif input_type and not input:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_INPUT_REQUIRED_MSG)
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.DEFENDERATP_INPUT_REQUIRED_MSG
+            )
 
         elif input and input_type:
             # Check for valid IP
-            if input_type == DEFENDERATP_IP_CONST:
+            if input_type == consts.DEFENDERATP_IP_CONST:
                 try:
                     ipaddress.ip_address(UnicodeDammit(input).unicode_markup)
                 except Exception as e:
                     self._dump_error_log(e, "Error occured while validating IP parameter.")
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(DEFENDERATP_IP_CONST),
+                        consts.DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
+                            consts.DEFENDERATP_IP_CONST
+                        ),
                     )
-                endpoint = DEFENDERATP_IP_ALERTS_ENDPOINT.format(input=input)
+                endpoint = consts.DEFENDERATP_IP_ALERTS_ENDPOINT.format(input=input)
             # Check for valid domain
-            elif input_type == DEFENDERATP_DOMAIN_CONST:
+            elif input_type == consts.DEFENDERATP_DOMAIN_CONST:
                 try:
                     if phantom.is_domain(input):
-                        endpoint = DEFENDERATP_DOMAIN_ALERTS_ENDPOINT.format(input=input)
+                        endpoint = consts.DEFENDERATP_DOMAIN_ALERTS_ENDPOINT.format(input=input)
                     else:
                         return action_result.set_status(
                             phantom.APP_ERROR,
-                            DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
-                                DEFENDERATP_DOMAIN_CONST
+                            consts.DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
+                                consts.DEFENDERATP_DOMAIN_CONST
                             ),
                         )
                 except Exception as e:
                     self._dump_error_log(e, "Error occured while validating domain parameter.")
-                    endpoint = DEFENDERATP_DOMAIN_ALERTS_ENDPOINT.format(input=input)
+                    endpoint = consts.DEFENDERATP_DOMAIN_ALERTS_ENDPOINT.format(input=input)
                     self.error_print(
                         "Validation for the valid domain returned an exception."
                         " Hence, ignoring the validation and continuing the action execution"
                     )
 
             # Check for valid File hash
-            elif input_type == DEFENDERATP_FILE_HASH_CONST:
+            elif input_type == consts.DEFENDERATP_FILE_HASH_CONST:
                 try:
                     if phantom.is_sha1(input) or phantom.is_sha256(input) or phantom.is_md5(input):
-                        endpoint = DEFENDERATP_FILE_ALERTS_ENDPOINT.format(input=input)
+                        endpoint = consts.DEFENDERATP_FILE_ALERTS_ENDPOINT.format(input=input)
                     else:
                         return action_result.set_status(
                             phantom.APP_ERROR,
-                            DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
-                                DEFENDERATP_FILE_HASH_CONST
+                            consts.DEFENDERATP_PARAM_VALIDATION_FAILED_MSG.format(
+                                consts.DEFENDERATP_FILE_HASH_CONST
                             ),
                         )
                 except Exception as e:
                     self._dump_error_log(e, "Error occured while validating hash file.")
-                    endpoint = DEFENDERATP_FILE_ALERTS_ENDPOINT.format(input=input)
+                    endpoint = consts.DEFENDERATP_FILE_ALERTS_ENDPOINT.format(input=input)
                     self.error_print(
                         "Validation for the valid sha1, sha256, and md5 hash returned an exception."
                         " Hence, ignoring the validation and continuing the action execution"
@@ -1662,9 +1671,11 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        alert_id = param[DEFENDERATP_ALERT_ID]
+        alert_id = param[consts.DEFENDERATP_ALERT_ID]
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}"
+        )
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -1699,7 +1710,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: alert_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/user"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/user"
+        )
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -1724,15 +1737,15 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         alert_id = param.get("alert_id")
-        limit = param.get("limit", DEFENDERATP_FILES_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_FILES_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_FILES_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_FILES_DEFAULT_OFFSET)
 
         if not alert_id:
             return action_result.set_status(
                 phantom.APP_ERROR, "Missing required parameter: alert_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/files?$top={limit}&$skip={offset}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/files?$top={limit}&$skip={offset}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -1759,15 +1772,15 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         alert_id = param.get("alert_id")
-        limit = param.get("limit", DEFENDERATP_IPS_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_IPS_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_IPS_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_IPS_DEFAULT_OFFSET)
 
         if not alert_id:
             return action_result.set_status(
                 phantom.APP_ERROR, "Missing required parameter: alert_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/ips?$top={limit}&$skip={offset}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/ips?$top={limit}&$skip={offset}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -1794,15 +1807,15 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         alert_id = param.get("alert_id")
-        limit = param.get("limit", DEFENDERATP_DOMAINS_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_DOMAINS_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_DOMAINS_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_DOMAINS_DEFAULT_OFFSET)
 
         if not alert_id:
             return action_result.set_status(
                 phantom.APP_ERROR, "Missing required parameter: alert_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/domains?$top={limit}&$skip={offset}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}/domains?$top={limit}&$skip={offset}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -1863,7 +1876,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             "category": category,
         }
 
-        endpoint = f"{self._graph_url}{DEFENDER_CREATE_ALERT_ENDPOINT}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_CREATE_ALERT_ENDPOINT}"
 
         ret_val, response = self._update_request(
             endpoint=endpoint,
@@ -1892,12 +1905,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        alert_id = param[DEFENDERATP_ALERT_ID]
-        status = param.get(DEFENDERATP_JSON_STATUS)
-        assigned_to = param.get(DEFENDERATP_JSON_ASSIGNED_TO)
-        classification = param.get(DEFENDERATP_JSON_CLASSIFICATION)
-        determination = param.get(DEFENDERATP_JSON_DETERMINATION)
-        comment = param.get(DEFENDERATP_JSON_COMMENT)
+        alert_id = param[consts.DEFENDERATP_ALERT_ID]
+        status = param.get(consts.DEFENDERATP_JSON_STATUS)
+        assigned_to = param.get(consts.DEFENDERATP_JSON_ASSIGNED_TO)
+        classification = param.get(consts.DEFENDERATP_JSON_CLASSIFICATION)
+        determination = param.get(consts.DEFENDERATP_JSON_DETERMINATION)
+        comment = param.get(consts.DEFENDERATP_JSON_COMMENT)
 
         request_body = {}
 
@@ -1916,7 +1929,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if comment:
             request_body["comment"] = comment
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ID_ENDPOINT.format(input=alert_id)}"
+        )
 
         # make rest call
         ret_val, response = self._update_request(
@@ -1930,7 +1945,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         if not response:
-            return action_result.set_status(phantom.APP_SUCCESS, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.DEFENDERATP_NO_DATA_FOUND)
 
         action_result.add_data(response)
 
@@ -1954,7 +1969,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not user:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameter: user")
 
-        endpoint = f"{self._graph_url}{DEFENDER_USER_ALERTS_ENDPOINT.format(user_id=user)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_USER_ALERTS_ENDPOINT.format(user_id=user)}"
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -1992,7 +2007,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not domain:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameter: domain")
 
-        endpoint = f"{self._graph_url}{DEFENDER_DOMAIN_ALERTS_ENDPOINT.format(domain=domain)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDER_DOMAIN_ALERTS_ENDPOINT.format(domain=domain)}"
+        )
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2032,7 +2049,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: file_hash"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDER_FILE_ALERTS_ENDPOINT.format(file_hash=file_hash)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDER_FILE_ALERTS_ENDPOINT.format(file_hash=file_hash)}"
+        )
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2072,7 +2091,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: device_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDER_DEVICE_ALERTS_ENDPOINT.format(device_id=device_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDER_DEVICE_ALERTS_ENDPOINT.format(device_id=device_id)}"
+        )
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2112,9 +2133,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: device_id"
             )
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDER_GET_ACTIVE_DEVICE_USERS.format(device_id=device_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDER_GET_ACTIVE_DEVICE_USERS.format(device_id=device_id)}"
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2142,8 +2161,10 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        endpoint = f"{self._graph_url}{DEFENDERATP_SESSIONS_ENDPOINT.format(device_id=device_id)}"
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_SESSIONS_ENDPOINT.format(device_id=device_id)}"
+        )
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -2176,15 +2197,15 @@ class WindowsDefenderAtpConnector(BaseConnector):
         software_id = param.get("id")
         software_name = param.get("name")
         vendor = param.get("vendor")
-        limit = param.get("limit", DEFENDERATP_SOFTWARE_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_SOFTWARE_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_SOFTWARE_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_SOFTWARE_DEFAULT_OFFSET)
 
         ret_val, limit = self._validate_integer(action_result, limit, "limit", allow_zero=False)
         ret_val, offset = self._validate_integer(action_result, offset, "offset", allow_zero=True)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = f"{DEFENDER_LIST_SOFTWARE_ENDPOINT}?$top={limit}&$skip={offset}"
+        endpoint = f"{consts.DEFENDER_LIST_SOFTWARE_ENDPOINT}?$top={limit}&$skip={offset}"
 
         if software_id:
             endpoint += f"&id={software_id}"
@@ -2227,7 +2248,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not software_id:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameter: id")
 
-        endpoint = f"{self._graph_url}{DEFENDER_LIST_SOFTWARE_VERSIONS_ENDPOINT.format(software_id=software_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_LIST_SOFTWARE_VERSIONS_ENDPOINT.format(software_id=software_id)}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -2263,7 +2284,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not software_id:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameter: id")
 
-        endpoint = f"{self._graph_url}{DEFENDER_LIST_SOFTWARE_DEVICES_ENDPOINT.format(software_id=software_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_LIST_SOFTWARE_DEVICES_ENDPOINT.format(software_id=software_id)}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -2299,7 +2320,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not software_id:
             return action_result.set_status(phantom.APP_SUCCESS, "Missing required parameter: id")
 
-        endpoint = f"{self._graph_url}{DEFENDER_LIST_SOFTWARE_VULNERABILITIES_ENDPOINT.format(software_id=software_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_LIST_SOFTWARE_VULNERABILITIES_ENDPOINT.format(software_id=software_id)}"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
@@ -2337,15 +2358,17 @@ class WindowsDefenderAtpConnector(BaseConnector):
         product_version = param.get("product_version")
         severity = param.get("severity")
         product_vendor = param.get("product_vendor")
-        limit = param.get("limit", DEFENDERATP_DEVICE_VULNERABILITIES_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_DEVICE_VULNERABILITIES_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_DEVICE_VULNERABILITIES_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_DEVICE_VULNERABILITIES_DEFAULT_OFFSET)
 
         ret_val, limit = self._validate_integer(action_result, limit, "limit", allow_zero=False)
         ret_val, offset = self._validate_integer(action_result, offset, "offset", allow_zero=True)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = f"{DEFENDER_LIST_DEVICE_VULNERABILITIES_ENDPOINT}?$top={limit}&$skip={offset}"
+        endpoint = (
+            f"{consts.DEFENDER_LIST_DEVICE_VULNERABILITIES_ENDPOINT}?$top={limit}&$skip={offset}"
+        )
 
         filters = []
         if device_ids:
@@ -2405,15 +2428,15 @@ class WindowsDefenderAtpConnector(BaseConnector):
         cvss = param.get("cvss")
         severity = param.get("severity")
         updated_on = param.get("updated_on")
-        limit = param.get("limit", DEFENDERATP_VULNERABILITIES_DEFAULT_LIMIT)
-        offset = param.get("offset", DEFENDERATP_VULNERABILITIES_DEFAULT_OFFSET)
+        limit = param.get("limit", consts.DEFENDERATP_VULNERABILITIES_DEFAULT_LIMIT)
+        offset = param.get("offset", consts.DEFENDERATP_VULNERABILITIES_DEFAULT_OFFSET)
 
         ret_val, limit = self._validate_integer(action_result, limit, "limit", allow_zero=False)
         ret_val, offset = self._validate_integer(action_result, offset, "offset", allow_zero=True)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = f"{DEFENDER_LIST_VULNERABILITIES_ENDPOINT}?$top={limit}&$skip={offset}"
+        endpoint = f"{consts.DEFENDER_LIST_VULNERABILITIES_ENDPOINT}?$top={limit}&$skip={offset}"
 
         filters = []
         if vulnerability_id:
@@ -2485,30 +2508,32 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         # Endpoint
         if action_identifier == "ip_prevalence":
-            ip_input = param[DEFENDERATP_IP_PARAM_CONST]
-            endpoint = DEFENDERATP_IP_PREVALENCE_ENDPOINT.format(ip=ip_input)
+            ip_input = param[consts.DEFENDERATP_IP_PARAM_CONST]
+            endpoint = consts.DEFENDERATP_IP_PREVALENCE_ENDPOINT.format(ip=ip_input)
         elif action_identifier == "domain_prevalence":
-            domain_input = param[DEFENDERATP_DOMAIN_PARAM_CONST]
-            endpoint = DEFENDERATP_DOMAIN_PREVALENCE_ENDPOINT.format(domain=domain_input)
+            domain_input = param[consts.DEFENDERATP_DOMAIN_PARAM_CONST]
+            endpoint = consts.DEFENDERATP_DOMAIN_PREVALENCE_ENDPOINT.format(domain=domain_input)
         else:
-            file_input = param[DEFENDERATP_FILE_PARAM_CONST]
-            endpoint = DEFENDERATP_FILE_PREVALENCE_ENDPOINT.format(id=file_input)
+            file_input = param[consts.DEFENDERATP_FILE_PARAM_CONST]
+            endpoint = consts.DEFENDERATP_FILE_PREVALENCE_ENDPOINT.format(id=file_input)
 
         # lookBackHours
         look_back_hours = param.get(
-            DEFENDERATP_LOOK_BACK_HOURS_PARAM_CONST, DEFENDERATP_MAX_LOOK_BACK_HOURS
+            consts.DEFENDERATP_LOOK_BACK_HOURS_PARAM_CONST, consts.DEFENDERATP_MAX_LOOK_BACK_HOURS
         )
 
         # Check for integer value
         ret_val, look_back_hours = self._validate_integer(
-            action_result, look_back_hours, LOOK_BACK_HOURS_KEY, allow_zero=False
+            action_result, look_back_hours, consts.LOOK_BACK_HOURS_KEY, allow_zero=False
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Upper limit validation for look_back_hours
-        if look_back_hours > DEFENDERATP_MAX_LOOK_BACK_HOURS:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_INVALID_LOOK_BACK_HOURS)
+        if look_back_hours > consts.DEFENDERATP_MAX_LOOK_BACK_HOURS:
+            return action_result.set_status(
+                phantom.APP_ERROR, consts.DEFENDERATP_INVALID_LOOK_BACK_HOURS
+            )
 
         # URL
         url = f"{self._graph_url}{endpoint}"
@@ -2524,7 +2549,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         if not response:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_ERROR, consts.DEFENDERATP_NO_DATA_FOUND)
 
         action_result.add_data(response)
 
@@ -2543,8 +2568,10 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        file_hash = param[DEFENDERATP_JSON_FILE_HASH]
-        endpoint = f"{self._graph_url}{DEFENDERATP_FILE_INFO_ENDPOINT.format(file_hash=file_hash)}"
+        file_hash = param[consts.DEFENDERATP_JSON_FILE_HASH]
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDERATP_FILE_INFO_ENDPOINT.format(file_hash=file_hash)}"
+        )
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -2553,12 +2580,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         if not response:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_ERROR, consts.DEFENDERATP_NO_DATA_FOUND)
         else:
             action_result.add_data(response)
 
         if not action_result.get_data_size():
-            return action_result.set_status(phantom.APP_SUCCESS, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.DEFENDERATP_NO_DATA_FOUND)
 
         summary = action_result.update_summary({})
         summary["global_prevalence"] = response.get("globalPrevalence", 0)
@@ -2596,22 +2623,16 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         if action_identifier == "get_file_related_devices":
-            file_hash = param[DEFENDERATP_JSON_FILE_HASH]
-            endpoint = (
-                f"{self._graph_url}{DEFENDERATP_MACHINE_FILES_ENDPOINT.format(file_hash=file_hash)}"
-            )
+            file_hash = param[consts.DEFENDERATP_JSON_FILE_HASH]
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_MACHINE_FILES_ENDPOINT.format(file_hash=file_hash)}"
 
         elif action_identifier == "get_domain_related_devices":
-            domain = param[DEFENDERATP_DOMAIN_PARAM_CONST]
-            endpoint = (
-                f"{self._graph_url}{DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=domain)}"
-            )
+            domain = param[consts.DEFENDERATP_DOMAIN_PARAM_CONST]
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_DOMAIN_MACHINES_ENDPOINT.format(input=domain)}"
 
         elif action_identifier == "get_user_related_devices":
-            user_id = param[DEFENDERATP_JSON_USER_ID]
-            endpoint = (
-                f"{self._graph_url}{DEFENDERATP_USER_FILES_ENDPOINT.format(file_hash=user_id)}"
-            )
+            user_id = param[consts.DEFENDERATP_JSON_USER_ID]
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_USER_FILES_ENDPOINT.format(file_hash=user_id)}"
 
         else:
             return action_result.set_status(phantom.APP_ERROR, "Action identifier did not match")
@@ -2643,8 +2664,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        endpoint = f"{self._graph_url}{DEFENDERATP_INSTALLED_SOFTWARE_ENDPOINT.format(device_id=device_id)}"
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_INSTALLED_SOFTWARE_ENDPOINT.format(device_id=device_id)}"
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -2687,25 +2708,27 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        comment = param[DEFENDERATP_JSON_COMMENT]
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_STATUS_CHECK_DEFAULT)
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_STATUS_CHECK_DEFAULT
+        )
 
         ret_val, timeout = self._validate_integer(
-            action_result, timeout, TIMEOUT_KEY, allow_zero=False
+            action_result, timeout, consts.TIMEOUT_KEY, allow_zero=False
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        if timeout > DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
-            timeout = DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
+        if timeout > consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT:
+            timeout = consts.DEFENDERATP_QUARANTINE_TIMEOUT_MAX_LIMIT
 
         if action_identifier == "restrict_app_execution":
-            endpoint = f"{self._graph_url}{DEFENDERATP_RESTRICT_APP_EXECUTION_ENDPOINT.format(device_id=device_id)}"
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_RESTRICT_APP_EXECUTION_ENDPOINT.format(device_id=device_id)}"
             app_restriction_summary = "restrict_app_execution_status"
 
         elif action_identifier == "remove_app_restriction":
-            endpoint = f"{self._graph_url}{DEFENDERATP_REMOVE_APP_RESTRICTION_ENDPOINT.format(device_id=device_id)}"
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_REMOVE_APP_RESTRICTION_ENDPOINT.format(device_id=device_id)}"
             app_restriction_summary = "remove_app_restriction_status"
 
         else:
@@ -2723,7 +2746,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         summary = action_result.update_summary({})
@@ -2757,7 +2780,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not device_id or not comment:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameters")
 
-        endpoint = f"{self._graph_url}{DEFENDER_COLLECT_INVESTIGATION_PACKAGE_ENDPOINT.format(device_id=device_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_COLLECT_INVESTIGATION_PACKAGE_ENDPOINT.format(device_id=device_id)}"
 
         payload = {"Comment": comment}
 
@@ -2792,7 +2815,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: action_id"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDER_GET_INVESTIGATION_URI.format(action_id=action_id)}"
+        endpoint = (
+            f"{self._graph_url}{consts.DEFENDER_GET_INVESTIGATION_URI.format(action_id=action_id)}"
+        )
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2831,9 +2856,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         all_device_details = []
         for device_id in device_id_list:
-            endpoint = (
-                f"{self._graph_url}{DEFENDER_DEVICE_DETAILS_ENDPOINT.format(device_id=device_id)}"
-            )
+            endpoint = f"{self._graph_url}{consts.DEFENDER_DEVICE_DETAILS_ENDPOINT.format(device_id=device_id)}"
 
             ret_val, response = self._update_request(
                 endpoint=endpoint, action_result=action_result, method="get"
@@ -2866,7 +2889,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not cve_id:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameter: cve_id")
 
-        endpoint = f"{self._graph_url}{DEFENDER_GET_VULNERABILITY_AFFECTED_DEVICES_ENDPOINT.format(cve_id=cve_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_GET_VULNERABILITY_AFFECTED_DEVICES_ENDPOINT.format(cve_id=cve_id)}"
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2901,9 +2924,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "Missing required parameter: indicator_id"
             )
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDER_GET_INDICATOR_ENDPOINT.format(indicator_id=indicator_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDER_GET_INDICATOR_ENDPOINT.format(indicator_id=indicator_id)}"
 
         ret_val, response = self._update_request(
             endpoint=endpoint, action_result=action_result, method="get"
@@ -2929,15 +2950,17 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        limit = param.get(DEFENDERATP_JSON_LIMIT, DEFENDERATP_ALERT_DEFAULT_LIMIT)
+        limit = param.get(consts.DEFENDERATP_JSON_LIMIT, consts.DEFENDERATP_ALERT_DEFAULT_LIMIT)
 
-        ret_val, limit = self._validate_integer(action_result, limit, LIMIT_KEY, allow_zero=False)
+        ret_val, limit = self._validate_integer(
+            action_result, limit, consts.LIMIT_KEY, allow_zero=False
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = f"{DEFENDERATP_LIST_INDICATORS_ENDPOINT}?$top={limit}"
+        endpoint = f"{consts.DEFENDERATP_LIST_INDICATORS_ENDPOINT}?$top={limit}"
 
-        filter = param.get(DEFENDERATP_JSON_FILTER)
+        filter = param.get(consts.DEFENDERATP_JSON_FILTER)
         if filter:
             endpoint = "{}&$filter={}".format(endpoint, filter.replace("&", "%26"))
 
@@ -2950,7 +2973,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         if not response:
-            return action_result.set_status(phantom.APP_SUCCESS, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.DEFENDERATP_NO_DATA_FOUND)
 
         indicators = response.get("value", [])
         len_indicators = len(indicators)
@@ -2982,7 +3005,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not all([indicator_value, indicator_type, action_taken, description, title]):
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameters")
 
-        endpoint = f"{self._graph_url}{DEFENDER_UPDATE_INDICATOR_ENDPOINT}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_UPDATE_INDICATOR_ENDPOINT}"
 
         payload = {
             "indicatorValue": indicator_value,
@@ -3055,7 +3078,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 phantom.APP_ERROR, "indicator_batch must be a list of dictionaries"
             )
 
-        endpoint = f"{self._graph_url}{DEFENDER_UPDATE_INDICATOR_ENDPOINT}"
+        endpoint = f"{self._graph_url}{consts.DEFENDER_UPDATE_INDICATOR_ENDPOINT}"
 
         payload = {"Indicators": indicator_batch}
 
@@ -3086,8 +3109,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        indicator_id = param[DEFENDERATP_JSON_INDICATOR_ID]
-        endpoint = f"{self._graph_url}{DEFENDERATP_LIST_INDICATORS_ENDPOINT}/{indicator_id}"
+        indicator_id = param[consts.DEFENDERATP_JSON_INDICATOR_ID]
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIST_INDICATORS_ENDPOINT}/{indicator_id}"
 
         # make rest call
         ret_val, _ = self._update_request(
@@ -3113,11 +3136,11 @@ class WindowsDefenderAtpConnector(BaseConnector):
         time = None
         try:
             # Check for the time is in valid format or not
-            time = datetime.strptime(date, DEFENDERATP_DATE_FORMAT)
+            time = datetime.strptime(date, consts.DEFENDERATP_DATE_FORMAT)
         except Exception as e:
             self._dump_error_log(e, "Error occured while  checking date format")
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_INVALID_TIME_ERR.format("expiration time")
+                phantom.APP_ERROR, consts.DEFENDERATP_INVALID_TIME_ERR.format("expiration time")
             ), None
 
         # Checking for future date
@@ -3136,10 +3159,10 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if time <= today:
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_PAST_TIME_ERR.format("expiration time")
+                phantom.APP_ERROR, consts.DEFENDERATP_PAST_TIME_ERR.format("expiration time")
             ), None
 
-        time = time.strftime(DEFENDERATP_DATE_FORMAT)
+        time = time.strftime(consts.DEFENDERATP_DATE_FORMAT)
 
         return phantom.APP_SUCCESS, time
 
@@ -3153,22 +3176,22 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        title = param[DEFENDERATP_JSON_INDICATOR_TITLE]
-        description = param[DEFENDERATP_JSON_INDICATOR_DESCRIPTION]
-        indicator_value = param[DEFENDERATP_JSON_INDICATOR_VALUE]
+        title = param[consts.DEFENDERATP_JSON_INDICATOR_TITLE]
+        description = param[consts.DEFENDERATP_JSON_INDICATOR_DESCRIPTION]
+        indicator_value = param[consts.DEFENDERATP_JSON_INDICATOR_VALUE]
 
         # 'indicator_type' input parameter
-        indicator_type = param[DEFENDERATP_JSON_INDICATOR_TYPE]
+        indicator_type = param[consts.DEFENDERATP_JSON_INDICATOR_TYPE]
 
         # 'action' input parameter
-        action = param[DEFENDERATP_JSON_ACTION]
+        action = param[consts.DEFENDERATP_JSON_ACTION]
 
-        application = param.get(DEFENDERATP_JSON_APPLICATION)
-        recommended_actions = param.get(DEFENDERATP_JSON_RECOMMENDED_ACTIONS)
+        application = param.get(consts.DEFENDERATP_JSON_APPLICATION)
+        recommended_actions = param.get(consts.DEFENDERATP_JSON_RECOMMENDED_ACTIONS)
 
-        generate_alert = param.get(DEFENDERATP_JSON_GENERATE_ALERT, False)
+        generate_alert = param.get(consts.DEFENDERATP_JSON_GENERATE_ALERT, False)
 
-        expiration_time = param.get(DEFENDERATP_JSON_EXPIRATION_TIME)
+        expiration_time = param.get(consts.DEFENDERATP_JSON_EXPIRATION_TIME)
         # Checking date format
         if expiration_time:
             ret_val, expiration_time = self._check_expiration_time_format(
@@ -3178,7 +3201,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 return action_result.get_status()
 
         rbac_group_names_list = None
-        rbac_group_names = param.get(DEFENDERATP_JSON_RBAC_GROUP_NAMES)
+        rbac_group_names = param.get(consts.DEFENDERATP_JSON_RBAC_GROUP_NAMES)
         if rbac_group_names:
             # Load the json value
             try:
@@ -3187,23 +3210,24 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 if not isinstance(rbac_group_names_list, list):
                     return action_result.set_status(
                         phantom.APP_ERROR,
-                        DEFENDERATP_INVALID_LIST_JSON_ERR.format("rbac_group_names"),
+                        consts.DEFENDERATP_INVALID_LIST_JSON_ERR.format("rbac_group_names"),
                     )
             except Exception as e:
                 self._dump_error_log(e, "Error occured while checking rbac_group_names")
                 return action_result.set_status(
-                    phantom.APP_ERROR, DEFENDERATP_INVALID_LIST_JSON_ERR.format("rbac_group_names")
+                    phantom.APP_ERROR,
+                    consts.DEFENDERATP_INVALID_LIST_JSON_ERR.format("rbac_group_names"),
                 )
             # Remove empty values from the list
             rbac_group_names_list = list(filter(None, rbac_group_names_list))
             if not rbac_group_names_list:
                 return action_result.set_status(
-                    phantom.APP_ERROR, DEFENDERATP_INVALID_RBAC_GROUP_NAMES
+                    phantom.APP_ERROR, consts.DEFENDERATP_INVALID_RBAC_GROUP_NAMES
                 )
 
-        severity = param.get(DEFENDERATP_JSON_SEVERITY)
-        if severity and severity not in INDICATOR_SEVERITY_LIST:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_INVALID_SEVERITY)
+        severity = param.get(consts.DEFENDERATP_JSON_SEVERITY)
+        if severity and severity not in consts.INDICATOR_SEVERITY_LIST:
+            return action_result.set_status(phantom.APP_ERROR, consts.DEFENDERATP_INVALID_SEVERITY)
 
         # prepare data parameters
         data = {
@@ -3230,7 +3254,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if severity:
             data.update({"severity": severity})
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_LIST_INDICATORS_ENDPOINT}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIST_INDICATORS_ENDPOINT}"
 
         # make rest call
         ret_val, response = self._update_request(
@@ -3242,13 +3266,13 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response:
             return action_result.set_status(
-                phantom.APP_SUCCESS, DEFENDERATP_SUBMIT_INDICATOR_PARSE_ERR
+                phantom.APP_SUCCESS, consts.DEFENDERATP_SUBMIT_INDICATOR_PARSE_ERR
             )
 
         indicator_id = response.get("id")
         if not indicator_id:
             return action_result.set_status(
-                phantom.APP_SUCCESS, DEFENDERATP_SUBMIT_INDICATOR_ID_PARSE_ERR
+                phantom.APP_SUCCESS, consts.DEFENDERATP_SUBMIT_INDICATOR_ID_PARSE_ERR
             )
 
         action_result.add_data(response)
@@ -3268,12 +3292,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        query = param[DEFENDERATP_JSON_QUERY]
+        query = param[consts.DEFENDERATP_JSON_QUERY]
 
         # prepare data parameters
         data = {"Query": query}
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_RUN_QUERY_ENDPOINT}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_RUN_QUERY_ENDPOINT}"
 
         # make rest call
         ret_val, response = self._update_request(
@@ -3284,7 +3308,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.get_status()
 
         if not response:
-            return action_result.set_status(phantom.APP_ERROR, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_ERROR, consts.DEFENDERATP_NO_DATA_FOUND)
 
         results = response.get("Results", [])
         len_results = len(results)
@@ -3307,10 +3331,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_VULNERABILITIES_ENDPOINT.format(device_id=device_id)}"
-        )
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_VULNERABILITIES_ENDPOINT.format(device_id=device_id)}"
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -3358,11 +3380,11 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_score_summary_key = ""
 
         if action_identifier == "get_exposure_score":
-            endpoint = f"{self._graph_url}{DEFENDERATP_EXPOSURE_ENDPOINT}"
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_EXPOSURE_ENDPOINT}"
             action_score_summary_key = "exposure_score"
 
         elif action_identifier == "get_secure_score":
-            endpoint = f"{self._graph_url}{DEFENDERATP_SECURE_ENDPOINT}"
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_SECURE_ENDPOINT}"
             action_score_summary_key = "secure_score"
 
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -3373,7 +3395,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if response and response.get("score"):
             action_result.add_data(response)
         else:
-            return action_result.set_status(phantom.APP_SUCCESS, DEFENDERATP_NO_DATA_FOUND)
+            return action_result.set_status(phantom.APP_SUCCESS, consts.DEFENDERATP_NO_DATA_FOUND)
 
         summary = action_result.update_summary({})
         summary[action_score_summary_key] = response.get("score")
@@ -3447,7 +3469,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             shutil.rmtree(local_dir, ignore_errors=True)
 
     def _get_live_response_result(self, action_id, action_result):
-        endpoint = f"{self._graph_url}{DEFENDERATP_LIVE_RESPONSE_RESULT_ENDPOINT.format(action_id=action_id)}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIVE_RESPONSE_RESULT_ENDPOINT.format(action_id=action_id)}"
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
         if phantom.is_fail(ret_val):
@@ -3468,9 +3490,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         ), None
 
     def _validate_event_id(self, event_id, command, action_result, summary):
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=event_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_MACHINEACTIONS_ENDPOINT.format(action_id=event_id)}"
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -3490,7 +3510,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 if not command_type or command_type != command:
                     return (
                         action_result.set_status(
-                            phantom.APP_ERROR, DEFENDERATP_INVALID_COMMAND_ERR.format(command)
+                            phantom.APP_ERROR,
+                            consts.DEFENDERATP_INVALID_COMMAND_ERR.format(command),
                         ),
                         event_id,
                         None,
@@ -3499,18 +3520,18 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 self._dump_error_log(e, "Error occured while getting command type.")
                 return (
                     action_result.set_status(
-                        phantom.APP_ERROR, DEFENDERATP_INVALID_COMMAND_ERR.format(command)
+                        phantom.APP_ERROR, consts.DEFENDERATP_INVALID_COMMAND_ERR.format(command)
                     ),
                     event_id,
                     None,
                 )
-            if status == DEFENDERATP_STATUS_FAILED:
+            if status == consts.DEFENDERATP_STATUS_FAILED:
                 event_id = None
                 return phantom.APP_SUCCESS, event_id, None
-            if status != DEFENDERATP_STATUS_SUCCESS:
+            if status != consts.DEFENDERATP_STATUS_SUCCESS:
                 return (
                     action_result.set_status(
-                        phantom.APP_ERROR, DEFENDERATP_INVALID_EVENT_ID_ERR.format(status)
+                        phantom.APP_ERROR, consts.DEFENDERATP_INVALID_EVENT_ID_ERR.format(status)
                     ),
                     event_id,
                     None,
@@ -3528,21 +3549,21 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        event_id = param.get(DEFENDERATP_EVENT_ID)
-        file_path = param.get(DEFENDERATP_JSON_FILE_PATH)
-        device_id = param.get(DEFENDERATP_JSON_DEVICE_ID)
-        comment = param.get(DEFENDERATP_JSON_COMMENT)
+        event_id = param.get(consts.DEFENDERATP_EVENT_ID)
+        file_path = param.get(consts.DEFENDERATP_JSON_FILE_PATH)
+        device_id = param.get(consts.DEFENDERATP_JSON_DEVICE_ID)
+        comment = param.get(consts.DEFENDERATP_JSON_COMMENT)
 
         required_params = file_path and device_id and comment
         if not (event_id or required_params):
             return action_result.set_status(
                 phantom.APP_ERROR,
-                DEFENDERATP_REQUIRED_PARAMETER_ERR.format(DEFENDERATP_JSON_FILE_PATH),
+                consts.DEFENDERATP_REQUIRED_PARAMETER_ERR.format(consts.DEFENDERATP_JSON_FILE_PATH),
             )
 
         if event_id:
             ret_val, event_id, response = self._validate_event_id(
-                event_id, DEFENDERATP_GET_FILE_COMMAND, action_result, summary
+                event_id, consts.DEFENDERATP_GET_FILE_COMMAND, action_result, summary
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -3553,22 +3574,22 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not event_id:
             if not required_params:
                 return action_result.set_status(phantom.APP_ERROR)
-            timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_LIVE_RESPONSE_DEFAULT)
+            timeout = param.get(
+                consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_LIVE_RESPONSE_DEFAULT
+            )
 
-            ret_val, timeout = self._validate_integer(action_result, timeout, TIMEOUT_KEY)
+            ret_val, timeout = self._validate_integer(action_result, timeout, consts.TIMEOUT_KEY)
             if phantom.is_fail(ret_val):
                 summary["file_status"] = action_result.get_message()
                 return action_result.set_status(phantom.APP_ERROR)
 
-            endpoint = (
-                f"{self._graph_url}{DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
-            )
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
 
             data = {
                 "Comment": comment,
                 "Commands": [
                     {
-                        "type": DEFENDERATP_GET_FILE_COMMAND,
+                        "type": consts.DEFENDERATP_GET_FILE_COMMAND,
                         "params": [{"key": "Path", "value": file_path}],
                     }
                 ],
@@ -3584,7 +3605,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_ERROR)
 
             if not response.get("id"):
-                summary["file_status"] = DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                summary["file_status"] = consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
                 return action_result.set_status(phantom.APP_ERROR)
 
             event_id = response["id"]
@@ -3606,8 +3627,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
             summary["file_status"] = status
             summary["event_id"] = event_id
-            if status != DEFENDERATP_STATUS_SUCCESS:
-                if status == DEFENDERATP_STATUS_FAILED:
+            if status != consts.DEFENDERATP_STATUS_SUCCESS:
+                if status == consts.DEFENDERATP_STATUS_FAILED:
                     return action_result.set_status(phantom.APP_ERROR)
                 return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -3619,7 +3640,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR)
 
         if not result:
-            summary["live_response_result"] = DEFENDERATP_NO_DATA_FOUND
+            summary["live_response_result"] = consts.DEFENDERATP_NO_DATA_FOUND
             return action_result.set_status(phantom.APP_ERROR)
 
         try:
@@ -3652,25 +3673,25 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
-        file_name = param[DEFENDERATP_JSON_FILE_NAME]
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        comment = param[DEFENDERATP_JSON_COMMENT]
+        file_name = param[consts.DEFENDERATP_JSON_FILE_NAME]
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        comment = param[consts.DEFENDERATP_JSON_COMMENT]
 
-        timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_LIVE_RESPONSE_DEFAULT)
+        timeout = param.get(
+            consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_LIVE_RESPONSE_DEFAULT
+        )
 
-        ret_val, timeout = self._validate_integer(action_result, timeout, TIMEOUT_KEY)
+        ret_val, timeout = self._validate_integer(action_result, timeout, consts.TIMEOUT_KEY)
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
 
         data = {
             "Comment": comment,
             "Commands": [
                 {
-                    "type": DEFENDERATP_PUT_FILE_COMMAND,
+                    "type": consts.DEFENDERATP_PUT_FILE_COMMAND,
                     "params": [{"key": "FileName", "value": file_name}],
                 }
             ],
@@ -3686,7 +3707,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         if not response.get("id"):
             return action_result.set_status(
-                phantom.APP_ERROR, DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                phantom.APP_ERROR, consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
             )
 
         action_id = response["id"]
@@ -3710,7 +3731,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary["put_file_status"] = status
 
-        if status == DEFENDERATP_STATUS_FAILED:
+        if status == consts.DEFENDERATP_STATUS_FAILED:
             return action_result.set_status(phantom.APP_ERROR)
         return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -3730,9 +3751,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not action_id or not comment:
             return action_result.set_status(phantom.APP_ERROR, "Missing required parameters")
 
-        endpoint = (
-            f"{self._graph_url}{DEFENDER_LIVE_RESPONSE_CANCEL_ENDPOINT.format(action_id=action_id)}"
-        )
+        endpoint = f"{self._graph_url}{consts.DEFENDER_LIVE_RESPONSE_CANCEL_ENDPOINT.format(action_id=action_id)}"
 
         payload = {"Comment": comment}
 
@@ -3761,21 +3780,23 @@ class WindowsDefenderAtpConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
         summary = action_result.update_summary({})
 
-        event_id = param.get(DEFENDERATP_EVENT_ID)
-        script_name = param.get(DEFENDERATP_JSON_SCRIPT_NAME)
-        device_id = param.get(DEFENDERATP_JSON_DEVICE_ID)
-        comment = param.get(DEFENDERATP_JSON_COMMENT)
+        event_id = param.get(consts.DEFENDERATP_EVENT_ID)
+        script_name = param.get(consts.DEFENDERATP_JSON_SCRIPT_NAME)
+        device_id = param.get(consts.DEFENDERATP_JSON_DEVICE_ID)
+        comment = param.get(consts.DEFENDERATP_JSON_COMMENT)
 
         required_params = script_name and device_id and comment
         if not (event_id or required_params):
             return action_result.set_status(
                 phantom.APP_ERROR,
-                DEFENDERATP_REQUIRED_PARAMETER_ERR.format(DEFENDERATP_JSON_SCRIPT_NAME),
+                consts.DEFENDERATP_REQUIRED_PARAMETER_ERR.format(
+                    consts.DEFENDERATP_JSON_SCRIPT_NAME
+                ),
             )
 
         if event_id:
             ret_val, event_id, response = self._validate_event_id(
-                event_id, DEFENDERATP_RUN_SCRIPT_COMMAND, action_result, summary
+                event_id, consts.DEFENDERATP_RUN_SCRIPT_COMMAND, action_result, summary
             )
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
@@ -3783,26 +3804,26 @@ class WindowsDefenderAtpConnector(BaseConnector):
         if not event_id:
             if not required_params:
                 return action_result.set_status(phantom.APP_ERROR)
-            timeout = param.get(DEFENDERATP_JSON_TIMEOUT, DEFENDERATP_LIVE_RESPONSE_DEFAULT)
-            script_args = param.get(DEFENDERATP_JSON_SCRIPT_ARGS)
+            timeout = param.get(
+                consts.DEFENDERATP_JSON_TIMEOUT, consts.DEFENDERATP_LIVE_RESPONSE_DEFAULT
+            )
+            script_args = param.get(consts.DEFENDERATP_JSON_SCRIPT_ARGS)
 
-            ret_val, timeout = self._validate_integer(action_result, timeout, TIMEOUT_KEY)
+            ret_val, timeout = self._validate_integer(action_result, timeout, consts.TIMEOUT_KEY)
             if phantom.is_fail(ret_val):
                 summary["script_status"] = action_result.get_message()
                 return action_result.set_status(phantom.APP_ERROR)
 
-            if timeout > DEFENDERATP_RUN_SCRIPT_MAX_LIMIT:
-                timeout = DEFENDERATP_RUN_SCRIPT_MAX_LIMIT
+            if timeout > consts.DEFENDERATP_RUN_SCRIPT_MAX_LIMIT:
+                timeout = consts.DEFENDERATP_RUN_SCRIPT_MAX_LIMIT
 
-            endpoint = (
-                f"{self._graph_url}{DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
-            )
+            endpoint = f"{self._graph_url}{consts.DEFENDERATP_LIVE_RESPONSE_ENDPOINT.format(device_id=device_id)}"
 
             data = {
                 "Comment": comment,
                 "Commands": [
                     {
-                        "type": DEFENDERATP_RUN_SCRIPT_COMMAND,
+                        "type": consts.DEFENDERATP_RUN_SCRIPT_COMMAND,
                         "params": [{"key": "ScriptName", "value": script_name}],
                     }
                 ],
@@ -3820,7 +3841,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 return action_result.set_status(phantom.APP_ERROR)
 
             if not response.get("id"):
-                summary["script_status"] = DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
+                summary["script_status"] = consts.DEFENDERATP_ACTION_ID_UNAVAILABLE_MSG
                 return action_result.set_status(phantom.APP_ERROR)
 
             event_id = response["id"]
@@ -3840,8 +3861,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
             summary["script_status"] = status
             summary["event_id"] = event_id
-            if status != DEFENDERATP_STATUS_SUCCESS:
-                if status == DEFENDERATP_STATUS_FAILED:
+            if status != consts.DEFENDERATP_STATUS_SUCCESS:
+                if status == consts.DEFENDERATP_STATUS_FAILED:
                     return action_result.set_status(phantom.APP_ERROR)
                 return action_result.set_status(phantom.APP_SUCCESS)
 
@@ -3853,7 +3874,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR)
 
         if not result:
-            summary["live_response_result"] = DEFENDERATP_NO_DATA_FOUND
+            summary["live_response_result"] = consts.DEFENDERATP_NO_DATA_FOUND
             return action_result.set_status(phantom.APP_ERROR)
 
         try:
@@ -3879,10 +3900,8 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        device_id = param[DEFENDERATP_JSON_DEVICE_ID]
-        endpoint = (
-            f"{self._graph_url}{DEFENDERATP_MISSING_KBS_ENDPOINT.format(device_id=device_id)}"
-        )
+        device_id = param[consts.DEFENDERATP_JSON_DEVICE_ID]
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_MISSING_KBS_ENDPOINT.format(device_id=device_id)}"
 
         # make rest call
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
@@ -3914,12 +3933,12 @@ class WindowsDefenderAtpConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
         config = self.get_config()
 
-        poll_filter = config.get(DEFENDER_FILTER, "")
+        poll_filter = config.get(consts.DEFENDER_FILTER, "")
         last_modified_time = (
-            datetime.now() - timedelta(days=DEFENDER_ALERT_DEFAULT_TIME_RANGE)
-        ).strftime(DEFENDER_APP_DT_STR_FORMAT)
+            datetime.now() - timedelta(days=consts.DEFENDER_ALERT_DEFAULT_TIME_RANGE)
+        ).strftime(consts.DEFENDER_APP_DT_STR_FORMAT)
 
-        start_time_scheduled_poll = config.get(DEFENDER_CONFIG_START_TIME_SCHEDULED_POLL)
+        start_time_scheduled_poll = config.get(consts.DEFENDER_CONFIG_START_TIME_SCHEDULED_POLL)
         if start_time_scheduled_poll:
             ret_val = self._check_date_format(action_result, start_time_scheduled_poll)
             if phantom.is_fail(ret_val):
@@ -3931,23 +3950,23 @@ class WindowsDefenderAtpConnector(BaseConnector):
             max_alerts = int(param.get(phantom.APP_JSON_CONTAINER_COUNT))
         else:
             max_alerts = config.get(
-                DEFENDER_CONFIG_FIRST_RUN_MAX_ALERTS,
-                DEFENDER_ALERT_DEFAULT_LIMIT_FOR_SCHEDULE_POLLING,
+                consts.DEFENDER_CONFIG_FIRST_RUN_MAX_ALERTS,
+                consts.DEFENDER_ALERT_DEFAULT_LIMIT_FOR_SCHEDULE_POLLING,
             )
             ret_val, max_alerts = self._validate_integer(action_result, max_alerts, "max_alerts")
             if phantom.is_fail(ret_val):
                 return action_result.get_status()
 
         # Pick up from last ingested alerts if applicable
-        if self._state.get(STATE_FIRST_RUN, True):
-            self._state[STATE_FIRST_RUN] = False
-        elif last_time := self._state.get(STATE_LAST_TIME):
+        if self._state.get(consts.STATE_FIRST_RUN, True):
+            self._state[consts.STATE_FIRST_RUN] = False
+        elif last_time := self._state.get(consts.STATE_LAST_TIME):
             last_modified_time = last_time
 
         start_time_filter = f"lastUpdateTime ge {last_modified_time}"
         poll_filter += start_time_filter if not poll_filter else f" and {start_time_filter}"
 
-        endpoint = f"{self._graph_url}{DEFENDERATP_ALERTS_ENDPOINT}?$top={max_alerts}&$filter={poll_filter}"
+        endpoint = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ENDPOINT}?$top={max_alerts}&$filter={poll_filter}"
         ret_val, response = self._update_request(endpoint=endpoint, action_result=action_result)
 
         alert_list = response.get("value", [])
@@ -3969,7 +3988,9 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 )
 
             # Set state to last modified time of last alert so we can pick up from there next time
-            self._state[STATE_LAST_TIME] = alert_list[-1].get(DEFENDER_JSON_LAST_MODIFIED)
+            self._state[consts.STATE_LAST_TIME] = alert_list[-1].get(
+                consts.DEFENDER_JSON_LAST_MODIFIED
+            )
             self.save_state(deepcopy(self._state))
 
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -4026,7 +4047,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
         """
 
         try:
-            time = datetime.strptime(date, DEFENDER_APP_DT_STR_FORMAT)
+            time = datetime.strptime(date, consts.DEFENDER_APP_DT_STR_FORMAT)
             try:
                 # Try Python 3.11+ approach
                 end_time = datetime.now(datetime.UTC)
@@ -4037,7 +4058,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
                 time = time.replace(tzinfo=timezone.utc)
 
             if time >= end_time:
-                message = LOG_GREATER_EQUAL_TIME_ERR.format(LOG_CONFIG_TIME_POLL_NOW)
+                message = consts.LOG_GREATER_EQUAL_TIME_ERR.format(consts.LOG_CONFIG_TIME_POLL_NOW)
                 return action_result.set_status(phantom.APP_ERROR, message)
         except Exception as e:
             message = f"Invalid date string received. Error occurred while checking date format. Error: {e!s}"
@@ -4154,32 +4175,32 @@ class WindowsDefenderAtpConnector(BaseConnector):
         config = self.get_config()
 
         self._non_interactive = config.get("non_interactive", False)
-        self._tenant = config[DEFENDERATP_CONFIG_TENANT_ID]
-        self._client_id = config[DEFENDERATP_CONFIG_CLIENT_ID]
-        self._client_secret = config[DEFENDERATP_CONFIG_CLIENT_SECRET]
-        self._environment = config.get(DEFENDERATP_CONFIG_ENVIRONMENT, "Public")
+        self._tenant = config[consts.DEFENDERATP_CONFIG_TENANT_ID]
+        self._client_id = config[consts.DEFENDERATP_CONFIG_CLIENT_ID]
+        self._client_secret = config[consts.DEFENDERATP_CONFIG_CLIENT_SECRET]
+        self._environment = config.get(consts.DEFENDERATP_CONFIG_ENVIRONMENT, "Public")
 
-        self._login_url = DEFENDERATP_LOGIN_BASE_URL
-        self._resource_url = DEFENDERATP_RESOURCE_URL
-        self._graph_url = DEFENDERATP_MSGRAPH_API_BASE_URL
+        self._login_url = consts.DEFENDERATP_LOGIN_BASE_URL
+        self._resource_url = consts.DEFENDERATP_RESOURCE_URL
+        self._graph_url = consts.DEFENDERATP_MSGRAPH_API_BASE_URL
 
         if self._environment == "GCC":
-            self._login_url = DEFENDERATP_LOGIN_GCC_BASE_URL
-            self._resource_url = DEFENDERATP_RESOURCE_GCC_URL
-            self._graph_url = DEFENDERATP_MSGRAPH_API_GCC_BASE_URL
+            self._login_url = consts.DEFENDERATP_LOGIN_GCC_BASE_URL
+            self._resource_url = consts.DEFENDERATP_RESOURCE_GCC_URL
+            self._graph_url = consts.DEFENDERATP_MSGRAPH_API_GCC_BASE_URL
 
         elif self._environment == "GCC High":
-            self._login_url = DEFENDERATP_LOGIN_GCC_HIGH_BASE_URL
-            self._resource_url = DEFENDERATP_RESOURCE_GCC_HIGH_URL
-            self._graph_url = DEFENDERATP_MSGRAPH_API_GCC_HIGH_BASE_URL
+            self._login_url = consts.DEFENDERATP_LOGIN_GCC_HIGH_BASE_URL
+            self._resource_url = consts.DEFENDERATP_RESOURCE_GCC_HIGH_URL
+            self._graph_url = consts.DEFENDERATP_MSGRAPH_API_GCC_HIGH_BASE_URL
 
         try:
-            self._access_token = self._state.get(DEFENDERATP_TOKEN_STRING, {}).get(
-                DEFENDERATP_ACCESS_TOKEN_STRING
+            self._access_token = self._state.get(consts.DEFENDERATP_TOKEN_STRING, {}).get(
+                consts.DEFENDERATP_ACCESS_TOKEN_STRING
             )
             if not self._non_interactive:
-                self._refresh_token = self._state.get(DEFENDERATP_TOKEN_STRING, {}).get(
-                    DEFENDERATP_REFRESH_TOKEN_STRING
+                self._refresh_token = self._state.get(consts.DEFENDERATP_TOKEN_STRING, {}).get(
+                    consts.DEFENDERATP_REFRESH_TOKEN_STRING
                 )
         except Exception as e:
             self._dump_error_log(e, "Error occured while parsing the state file.")
