@@ -1028,7 +1028,7 @@ class WindowsDefenderAtpConnector(BaseConnector):
 
         url = f"{self._graph_url}{consts.DEFENDERATP_ALERTS_ENDPOINT}"
         params = {"$top": 1}
-        ret_val, response = self._update_request(
+        ret_val, _response = self._update_request(
             action_result=action_result, endpoint=url, params=params
         )
         if phantom.is_fail(ret_val):
