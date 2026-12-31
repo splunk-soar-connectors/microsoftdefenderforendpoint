@@ -1,7 +1,7 @@
 # Microsoft Defender for Endpoint
 
 Publisher: Splunk <br>
-Connector Version: 4.0.6 <br>
+Connector Version: 4.0.7 <br>
 Product Vendor: Microsoft <br>
 Product Name: Microsoft Defender for Endpoint <br>
 Minimum Product Version: 7.0.0
